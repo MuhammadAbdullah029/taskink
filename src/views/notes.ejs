@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="shortcut icon" href="../public/favicon.ico" type="image/x-icon">
+  <title>TaskInk | Notes</title>
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.0.0/fonts/remixicon.css" rel="stylesheet">
+  <style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    background: linear-gradient(135deg, #e0f2fe, #ffffff);
+    color: #111827;
+    min-height: 100vh;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 25px 40px;
+    background-color: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #FF4100; 
+    font-family: cursive;
+  }
+
+  .create-btn {
+    padding: 12px 20px;
+    background: linear-gradient(90deg, #FF4100, #ff6b33);
+    color: #fff;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+  }
+
+  .create-btn i {
+    margin-right: 6px;
+    font-size: 18px;
+  }
+
+  .create-btn:hover {
+    background: linear-gradient(90deg, #ff6b33, #FF4100);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(255, 65, 0, 0.3);
+  }
+
+  main {
+    padding: 40px;
+    max-width: 1200px;
+    margin: auto;
+  }
+
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px;
+  }
+
+  .note-card {
+    background-color: rgba(255, 255, 255, 0.95);
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .note-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.12);
+  }
+
+  .note-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #FF4100; 
+    margin-bottom: 8px;
+  }
+
+  .note-desc {
+    font-size: 14px;
+    color: #374151;
+    flex-grow: 1;
+    margin-bottom: 15px;
+    word-wrap: break-word;
+  }
+
+  .note-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  .note-actions a {
+    color: #FF4100; 
+    font-size: 18px;
+    transition: color 0.3s;
+  }
+
+  .note-actions a:hover {
+    color: #cc3700;
+  }
+
+  /* Modal */
+  #updateModal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    justify-content: center;
+    align-items: center;
+    z-index: 200;
+  }
+
+  #updateModalContent {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 400px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #updateModalContent h2 {
+    margin-bottom: 15px;
+    color: #FF4100;
+    text-align: center;
+  }
+
+  #updateModalContent label {
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: block;
+    color: #111827;
+  }
+
+  #updateModalContent input,
+  #updateModalContent textarea {
+    width: 100%;
+    margin-bottom: 10px;
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    resize: vertical;
+  }
+
+  #updateModalContent button {
+    padding: 10px 20px;
+    background: #FF4100; 
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.3s;
+  }
+
+  #updateModalContent button:hover {
+    background: #cc3700;
+  }
+
+  #closeModal {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    cursor: pointer;
+    font-size: 22px;
+    color: #FF4100; 
+  }
+
+  /* Dark Mode */
+  @media (prefers-color-scheme: dark) {
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: #f9fafb;
+    }
+
+    header {
+      background-color: rgba(17, 24, 39, 0.95);
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .note-card {
+      background-color: rgba(17, 24, 39, 0.95);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+
+    .note-title {
+      color: #FF4100; 
+    }
+
+    .note-desc {
+      color: #e5e7eb;
+    }
+
+    .note-actions a {
+      color: #FF4100; 
+    }
+
+    .note-actions a:hover {
+      color: #cc3700;
+    }
+
+    #updateModalContent {
+      background: #1e293b;
+    }
+
+    #updateModalContent h2 {
+      color: #FF4100; 
+    }
+
+    #updateModalContent label {
+      color: #e5e7eb;
+    }
+
+    #updateModalContent input,
+    #updateModalContent textarea {
+      background: #0f172a;
+      color: #e5e7eb;
+      border: 1px solid #FF4100;
+    }
+
+    #updateModalContent button {
+      background: #FF4100; 
+    }
+
+    #closeModal {
+      color: #FF4100; 
+    }
+  }
+</style>
+
+</head>
+
+<body>
+  <header>
+    <h1>TaskInk</h1>
+    <a href="/create" class="create-btn"><i class="ri-add-line"></i> Create Note</a>
+  </header>
+
+  <main>
+    <div class="notes-grid">
+      <% notes.forEach(note => { %>
+        <div class="note-card">
+          <div>
+            <div class="note-title"><%= note.title %></div>
+            <div class="note-desc"><%= note.desc %></div>
+          </div>
+          <div class="note-actions">
+            <a href="#" class="edit-btn" data-id="<%= note._id %>"><i class="ri-pencil-line"></i></a>
+            <a href="/delete/<%= note._id %>"><i class="ri-delete-bin-line"></i></a>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </main>
+
+  <div id="updateModal" role="dialog" aria-hidden="true">
+    <div id="updateModalContent">
+      <span id="closeModal" tabindex="0">&times;</span>
+      <h2>Update Note</h2>
+      <form id="updateForm" method="POST">
+        <label for="updateTitle">Title</label>
+        <input type="text" id="updateTitle" name="title" placeholder="Title" required>
+        <label for="updateDesc">Description</label>
+        <textarea id="updateDesc" name="desc" placeholder="Description" rows="5" required></textarea>
+        <button type="submit">Update</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById('updateModal');
+    const closeModal = document.getElementById('closeModal');
+    const updateForm = document.getElementById('updateForm');
+    const updateTitle = document.getElementById('updateTitle');
+    const updateDesc = document.getElementById('updateDesc');
+
+    document.querySelectorAll('.edit-btn').forEach(btn => {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+
+        const card = this.closest('.note-card');
+        const title = card.querySelector('.note-title').innerText;
+        const desc = card.querySelector('.note-desc').innerText;
+        const noteId = this.dataset.id;
+
+        updateTitle.value = title;
+        updateDesc.value = desc;
+        updateForm.action = `/update/${noteId}`;
+
+        modal.style.display = 'flex';
+        modal.setAttribute('aria-hidden', 'false');
+      });
+    });
+
+    closeModal.onclick = () => {
+      modal.style.display = 'none';
+      modal.setAttribute('aria-hidden', 'true');
+    };
+
+    window.addEventListener('click', (e) => {
+      if (e.target == modal) {
+        modal.style.display = 'none';
+        modal.setAttribute('aria-hidden', 'true');
+      }
+    });
+  </script>
+</body>
+
+</html>
